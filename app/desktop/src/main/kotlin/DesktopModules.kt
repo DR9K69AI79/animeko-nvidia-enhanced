@@ -52,9 +52,7 @@ import me.him188.ani.utils.logging.logger
 import org.koin.dsl.module
 import org.openani.mediamp.MediampPlayerFactory
 import org.openani.mediamp.MediampPlayerFactoryLoader
-import org.openani.mediamp.compose.MediampPlayerSurfaceProviderLoader
-import org.openani.mediamp.vlc.VlcMediampPlayerFactory
-import org.openani.mediamp.vlc.compose.VlcMediampPlayerSurfaceProvider
+import org.openani.mediamp.mpv.MpvMediampPlayerFactory
 import java.io.File
 import kotlin.io.path.Path
 
@@ -116,8 +114,7 @@ fun getDesktopModules(getContext: () -> DesktopContext, scope: CoroutineScope) =
     }
 
     single<MediampPlayerFactory<*>> {
-        MediampPlayerFactoryLoader.register(VlcMediampPlayerFactory())
-        MediampPlayerSurfaceProviderLoader.register(VlcMediampPlayerSurfaceProvider())
+        MediampPlayerFactoryLoader.register(MpvMediampPlayerFactory())
         MediampPlayerFactoryLoader.first()
     }
     single<BrowserNavigator> { DesktopBrowserNavigator() }

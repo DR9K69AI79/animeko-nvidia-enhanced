@@ -9,18 +9,55 @@
 
 package me.him188.ani.app.videoplayer.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.awt.SwingPanel
+import com.sun.jna.Native
+import org.openani.mediamp.InternalMediampApi
 import org.openani.mediamp.MediampPlayer
+import org.openani.mediamp.mpv.MpvMediampPlayer
 import org.openani.mediamp.vlc.VlcMediampPlayer
 import org.openani.mediamp.vlc.compose.VlcMediampPlayerSurface
+import java.awt.Canvas
+import java.awt.Color
 
 @Composable
 actual fun VideoPlayer(
     player: MediampPlayer,
     modifier: Modifier,
 ) {
-    check(player is VlcMediampPlayer)
+    when (player) {
+        is MpvMediampPlayer -> MpvPlayerSurface(player, modifier)
+        is VlcMediampPlayer -> VlcMediampPlayerSurface(player, modifier = modifier)
+        else -> error("Unsupported player type: ${player::class}")
+    }
+}
 
-    VlcMediampPlayerSurface(player, modifier = modifier)
+@OptIn(InternalMediampApi::class)
+@Composable
+private fun MpvPlayerSurface(
+    player: MpvMediampPlayer,
+    modifier: Modifier = Modifier,
+) {
+    val canvas = remember { Canvas().apply { background = Color.BLACK } }
+
+    DisposableEffect(player, canvas) {
+        onDispose {
+            player.detachRenderSurface()
+        }
+    }
+
+    SwingPanel(
+        factory = {
+            canvas.apply {
+                addNotify()
+                val hwnd = Native.getComponentID(this)
+                player.attachRenderSurface(hwnd)
+            }
+        },
+        modifier = modifier.fillMaxSize(),
+    )
 }

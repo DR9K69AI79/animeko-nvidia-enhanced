@@ -301,9 +301,10 @@ tasks.withType(AbstractJPackageTask::class) {
             }
         }
 
-        val jarsToUnpack = listOf(
+    val jarsToUnpack = listOf(
             "anitorrent-native",
             "anitorrent-native-desktop",
+            "mediamp-mpv",
         )
 
         destinationDir.get().asFile.walk().filter { file ->

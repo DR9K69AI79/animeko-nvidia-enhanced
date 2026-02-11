@@ -49,6 +49,7 @@ kotlin {
         api(libs.kotlinx.coroutines.swing)
         implementation(libs.vlcj)
         api(mediampLibs.mediamp.vlc)
+        api(mediampLibs.mediamp.mpv)
     }
     sourceSets.appleMain.dependencies {
         api(mediampLibs.mediamp.avkit)

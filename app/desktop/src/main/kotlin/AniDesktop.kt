@@ -113,7 +113,6 @@ import me.him188.ani.utils.platform.currentPlatform
 import me.him188.ani.utils.platform.isWindows
 import org.jetbrains.compose.resources.painterResource
 import org.koin.core.context.startKoin
-import org.openani.mediamp.vlc.VlcMediampPlayer
 import java.util.Locale
 import kotlin.io.path.absolutePathString
 import kotlin.system.exitProcess
@@ -333,18 +332,18 @@ object AniDesktop {
                 proxyAuthPassword = proxySettings?.authorization?.password,
             )
 
-            logger.info { "[JCEF init] Initialize done, now prepare VLC libraries" }
+            logger.info { "[JCEF init] Initialize done, now prepare MPV libraries" }
 
-            // 预先加载 VLC, https://github.com/open-ani/ani/issues/618
+            // 预先加载 MPV native libraries, https://github.com/open-ani/ani/issues/618
             kotlin.runCatching {
                 withContext(Dispatchers.IO) {
-                    VlcMediampPlayer.prepareLibraries()
+                    Class.forName("org.openani.mediamp.mpv.MpvMediampPlayer")
                 }
             }.onFailure {
-                logger.error(it) { "Failed to prepare VLC" }
+                logger.error(it) { "Failed to prepare MPV" }
             }
 
-            logger.info { "[JCEF init] VLC libraries prepared." }
+            logger.info { "[JCEF init] MPV libraries prepared." }
         }
 
         coroutineScope.launch {
